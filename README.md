@@ -1,6 +1,6 @@
 # NixLauncher (.deb)
 
-Porta do **\*NIX Launcher for Minecraft** — o launcher não oficial do Minecraft Bedrock
+Port do **\*NIX Launcher for Minecraft** — o launcher não oficial do Minecraft Bedrock
 para Linux — do **Flatpak oficial do Flathub** (`io.mrarm.mcpelauncher`) para um
 **pacote Debian nativo (`.deb`)**.
 
