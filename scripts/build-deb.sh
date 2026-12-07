@@ -56,6 +56,30 @@ cp -a "$APP_FILES/." "$STAGE/opt/nixlauncher/app/"
 # Marcadores internos do Flatpak nao sao uteis na instalacao via dpkg.
 rm -f "$STAGE/opt/nixlauncher/app/.ref" "$STAGE/opt/nixlauncher/usr/.ref"
 
+# Os binarios do Flatpak foram linkados contra o loader do proprio runtime.
+# Sem isso, o loader do sistema carrega a libc do runtime (via LD_LIBRARY_PATH)
+# e o processo morre com SIGSEGV. Ajustamos interpreter + RPATH dos
+# executaveis para os caminhos finais da instalacao em /opt/nixlauncher.
+echo "Ajustando o loader dos executaveis (patchelf)..."
+command -v patchelf >/dev/null || { echo "patchelf nao encontrado" >&2; exit 1; }
+LOADER=/opt/nixlauncher/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+RPATH=/opt/nixlauncher/app/lib:/opt/nixlauncher/usr/lib:/opt/nixlauncher/usr/lib/x86_64-linux-gnu
+[ -e "$STAGE$LOADER" ] || { echo "loader do runtime nao encontrado: $LOADER" >&2; exit 1; }
+PATCHED=0
+while IFS= read -r -d '' bin; do
+    magic=""
+    IFS= read -r -N 4 magic < "$bin" 2>/dev/null || true
+    [ "$magic" = $'\x7fELF' ] || continue
+    case "$(file -b "$bin")" in
+        ELF\ 64-bit*executable*x86-64*)
+            if patchelf --set-interpreter "$LOADER" --force-rpath --set-rpath "$RPATH" "$bin"; then
+                PATCHED=$((PATCHED + 1))
+            fi
+            ;;
+    esac
+done < <(find "$STAGE/opt/nixlauncher" -type f -print0)
+echo "  $PATCHED executaveis ajustados"
+
 # Integracao com o sistema, a partir dos arquivos oficiais do Flatpak.
 install -Dm755 "src/$PKG"                    "$STAGE/usr/bin/$PKG"
 

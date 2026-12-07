@@ -1,3 +1,13 @@
+nixlauncher (1.8.5-2) unstable; urgency=medium
+
+  * Corrige o launch: os executaveis do runtime agora usam o loader do
+    proprio Flatpak via patchelf (interpreter + RPATH), em vez de
+    LD_LIBRARY_PATH. A mistura da libc do runtime com o loader do sistema
+    causava segfault (SIGSEGV) em qualquer binario.
+  * Wrapper simplificado (sem LD_LIBRARY_PATH) e documentacao atualizada.
+
+ -- Jose Alvaro Costa <josealvarocostalf@gmail.com>  Mon, 07 Dec 2026 21:00:00 +0000
+
 nixlauncher (1.8.5-1) unstable; urgency=medium
 
   * Empacotamento .deb gerado a partir do Flatpak OFICIAL do Flathub

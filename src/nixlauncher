@@ -13,8 +13,10 @@ USR="$PREFIX/usr"
     exit 1
 }
 
-# Ordem igual a do Flatpak: /app/lib tem precedencia sobre /usr/lib.
-export LD_LIBRARY_PATH="$APP/lib:$USR/lib:$USR/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+# Os binarios do Flatpak esperam o loader do proprio runtime. No build,
+# cada executavel recebe interpreter + RPATH via patchelf (veja
+# scripts/build-deb.sh). Nao exportamos LD_LIBRARY_PATH: misturar a libc do
+# runtime com o loader do sistema termina em segfault.
 export PATH="$APP/bin:$USR/bin:/usr/local/bin:/usr/bin:/bin${PATH:+:$PATH}"
 
 # Qt procura plugins/QML no /usr do sandbox; aqui eles estao realocados.
