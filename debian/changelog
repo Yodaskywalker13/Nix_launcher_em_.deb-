@@ -1,0 +1,9 @@
+nixlauncher (1.8.5-1) unstable; urgency=medium
+
+  * Empacotamento .deb gerado a partir do Flatpak OFICIAL do Flathub
+    (io.mrarm.mcpelauncher v1.8.5).
+  * Copia os diretorios files/ do app e do runtime org.kde.Platform 6.10,
+    mais a extensao GL.default, preservando os montantes /app e /usr.
+  * Wrapper em /usr/bin, desktop file e icone oficiais adaptados ao dpkg.
+
+ -- Jose Alvaro Costa <josealvarocostalf@gmail.com>  Mon, 07 Dec 2026 20:00:00 +0000

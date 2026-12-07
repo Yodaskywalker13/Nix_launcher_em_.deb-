@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Minecraft Bedrock Launcher
+Comment=A Minecraft: Bedrock Edition (earlier: Pocket Edition launcher)
+Exec=nixlauncher %U
+Icon=nixlauncher
+MimeType=application/zip
+Type=Application
+Categories=Game;PackageManager;
+Terminal=false

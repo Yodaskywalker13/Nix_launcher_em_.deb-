@@ -1,0 +1,14 @@
+#!/usr/bin/make -f
+# Empacotamento nativo: nao usa debhelper. O script de build monta o arvore
+# de instalacao e chama dpkg-deb diretamente.
+
+.PHONY: build binary binary-arch binary-indep clean
+
+build:
+	@echo "Use ./scripts/build-deb.sh para gerar o .deb em dist/."
+
+binary binary-arch binary-indep:
+	./scripts/build-deb.sh
+
+clean:
+	rm -rf build dist

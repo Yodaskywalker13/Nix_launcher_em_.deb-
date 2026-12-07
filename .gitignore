@@ -1,0 +1,15 @@
+# Artefatos de build (o .deb e grande; publique-o em GitHub Releases)
+build/
+dist/
+*.deb
+*.AppImage
+*.dsc
+*.tar.xz
+
+# Sistema / editores
+.env
+node_modules/
+__pycache__/
+*.log
+.DS_Store
+*.swp

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Wrapper do Flatpak oficial (io.mrarm.mcpelauncher) convertido em .deb.
+# Recria dentro de /opt/nixlauncher os montantes /app e /usr do sandbox.
+
+set -euo pipefail
+
+PREFIX=/opt/nixlauncher
+APP="$PREFIX/app"
+USR="$PREFIX/usr"
+
+[ -x "$APP/bin/mcpelauncher-ui-qt" ] || {
+    printf 'nixlauncher: runtime Flatpak nao encontrado em %s\n' "$PREFIX" >&2
+    exit 1
+}
+
+# Ordem igual a do Flatpak: /app/lib tem precedencia sobre /usr/lib.
+export LD_LIBRARY_PATH="$APP/lib:$USR/lib:$USR/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PATH="$APP/bin:$USR/bin:/usr/local/bin:/usr/bin:/bin${PATH:+:$PATH}"
+
+# Qt procura plugins/QML no /usr do sandbox; aqui eles estao realocados.
+export QT_PLUGIN_PATH="$APP/lib/plugins:$USR/lib/plugins"
+export QML_IMPORT_PATH="$APP/qml:$USR/lib/qml"
+export QML2_IMPORT_PATH="$QML_IMPORT_PATH"
+
+# Processos e recursos do QtWebEngine embarcados no app.
+export QTWEBENGINEPROCESS_PATH="$APP/lib/libexec/QtWebEngineProcess"
+export QTWEBENGINE_LOCALES_PATH="$APP/translations/qtwebengine_locales"
+export QTWEBENGINE_RESOURCES_PATH="$APP/resources"
+
+# Variaveis definidas no metadata do Flatpak oficial.
+export QT_QPA_PLATFORMTHEME=gtk3
+export QT_QUICK_CONTROLS_HOVER_ENABLED=1
+export QML_DISABLE_DISK_CACHE=1
+unset ALSA_CONFIG_PATH
+
+# Dados/config do sandbox -> diretorios do pacote, com fallback no sistema.
+export XDG_DATA_DIRS="$USR/share:$APP/share:/usr/local/share:/usr/share"
+export XDG_CONFIG_DIRS="$USR/etc/xdg:$APP/etc/xdg:/etc/xdg"
+
+exec "$APP/bin/mcpelauncher-ui-qt" "$@"

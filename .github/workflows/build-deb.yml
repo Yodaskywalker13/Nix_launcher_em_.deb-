@@ -1,0 +1,45 @@
+name: Build .deb
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar Flatpak/Flathub
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y flatpak
+          flatpak --user remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+
+      - name: Gerar pacote
+        run: ./scripts/build-deb.sh
+
+      - name: Validar pacote
+        run: |
+          dpkg-deb --info dist/*.deb | head -20
+          dpkg-deb --contents dist/*.deb | head -20
+
+      - name: Enviar artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: nixlauncher-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+      - name: Publicar no Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb
+          generate_release_notes: true
